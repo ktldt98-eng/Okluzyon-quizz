@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bünyamin • Oklüzyon & TME 25 Soruluk Quiz</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 45%, #f8fafc 100%);
+            min-height: 100vh;
+        }
+        /* Koyu tema desteği (sistem temasına göre otomatik) */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(160deg, #0f172a 0%, #172554 50%, #0f172a 100%);
+            }
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-card {
+            animation: fadeSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .blank-input {
+            transition: all 0.2s ease;
+        }
+        .blank-input:focus {
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25);
+        }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- Ana Konteyner -->
+    <div class="w-full max-w-2xl mx-auto">
+
+        <!-- Üst Başlık ve Canlı Skor -->
+        <header class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="text-center sm:text-left">
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-sky-950 dark:text-white">
+                    Bünyamin
+                </h1>
+                <p class="text-sm sm:text-base font-medium text-sky-700/90 dark:text-sky-300 mt-1">
+                    Oklüzyon &amp; TME — 25 Soruluk Boşluk Doldurma Quiz
+                </p>
+            </div>
+
+            <!-- Doğru / Yanlış Sayaçları -->
+            <div class="inline-flex self-center sm:self-auto items-center gap-3 px-4 py-2.5 rounded-2xl bg-white/85 dark:bg-slate-800/85 border border-sky-200/80 dark:border-slate-700 shadow-sm backdrop-blur-md">
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Doğru</span>
+                    <span id="correct-count" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
+                </div>
+                <span class="w-px h-5 bg-slate-200 dark:bg-slate-700"></span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="x-circle" class="w-4 h-4 text-rose-500"></i>
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Yanlış</span>
+                    <span id="wrong-count" class="text-base font-extrabold text-rose-600 dark:text-rose-400">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- İlerleme Çubuğu -->
+        <div id="progress-container" class="mb-5">
+            <div class="flex justify-between items-center text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">
+                <span id="question-counter">Soru 1 / 25</span>
+                <span id="progress-percent" class="text-sky-600 dark:text-sky-400">%4</span>
+            </div>
+            <div class="w-full h-3 bg-white/80 dark:bg-slate-800 rounded-full overflow-hidden border border-sky-200/70 dark:border-slate-700 p-0.5 shadow-inner">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-blue-600 rounded-full transition-all duration-500 ease-out" style="width: 4%;"></div>
+            </div>
+        </div>
+
+        <!-- Soru Kartı -->
+        <main id="quiz-card" class="animate-card bg-white/90 dark:bg-slate-800/85 backdrop-blur-xl border border-sky-200/80 dark:border-slate-700 rounded-3xl p-6 sm:p-8 shadow-xl shadow-sky-900/5 dark:shadow-black/30">
+            
+            <!-- Üst Bilgi Satırı -->
+            <div class="flex items-center justify-between gap-2 mb-5">
+                <span id="card-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 text-xs font-bold uppercase tracking-wider border border-sky-200 dark:border-sky-400/20">
+                    Soru 1
+                </span>
+                <span id="order-hint" class="hidden text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-400/30 px-2.5 py-1 rounded-lg">
+                    Sıra önemli değil
+                </span>
+            </div>
+
+            <!-- Soru Metni -->
+            <div id="question-text" class="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white leading-relaxed mb-6">
+                <!-- Dinamik doldurulur -->
+            </div>
+
+            <!-- Boşluk Doldurma Input Alanları -->
+            <div id="inputs-container" class="space-y-4 mb-6">
+                <!-- Dinamik inputlar -->
+            </div>
+
+            <!-- Geri Bildirim Kutusu -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 mb-6 border transition-all duration-300">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="mt-0.5 flex-shrink-0"></div>
+                    <div class="w-full">
+                        <h3 id="feedback-title" class="text-sm font-bold mb-1.5"></h3>
+                        <div id="feedback-details" class="text-sm space-y-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aksiyon Butonları -->
+            <div class="flex flex-col-reverse sm:flex-row gap-3">
+                <button id="prev-btn" onclick="prevQuestion()" class="sm:w-auto py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Önceki</span>
+                </button>
+
+                <button id="check-btn" onclick="checkAnswer()" class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg shadow-sky-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    <span>Kontrol Et</span>
+                </button>
+
+                <button id="next-btn" onclick="nextQuestion()" class="hidden flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <span id="next-btn-text">Sonraki Soru</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </main>
+
+        <!-- Sınav Sonuç Ekranı -->
+        <section id="result-card" class="hidden animate-card bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-sky-200/80 dark:border-slate-700 rounded-3xl p-6 sm:p-10 shadow-xl text-center">
+            <div class="w-20 h-20 mx-auto mb-5 rounded-3xl bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-sky-500/20 dark:to-emerald-500/20 border border-sky-200 dark:border-emerald-400/30 flex items-center justify-center">
+                <i data-lucide="trophy" class="w-10 h-10 text-emerald-600 dark:text-emerald-400"></i>
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-2">
+                Sınav Tamamlandı!
+            </h2>
+            <p id="result-message" class="text-slate-600 dark:text-slate-300 text-sm sm:text-base mb-8">
+                İşte 25 soruluk çalışma özetin:
+            </p>
+
+            <!-- Skor Kartları -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
+                <div class="p-4 rounded-2xl bg-sky-50 dark:bg-slate-900/70 border border-sky-200/70 dark:border-slate-700">
+                    <div id="final-score-percent" class="text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400">%0</div>
+                    <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Başarı</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-slate-900/70 border border-emerald-200/70 dark:border-emerald-500/30">
+                    <div id="final-correct" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+                    <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Doğru</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-rose-50 dark:bg-slate-900/70 border border-rose-200/70 dark:border-rose-500/30">
+                    <div id="final-wrong" class="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400">0</div>
+                    <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Yanlış</div>
+                </div>
+            </div>
+
+            <!-- Yanlış Yapılan Sorular Listesi -->
+            <div id="wrong-list-wrapper" class="text-left mb-8 hidden">
+                <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-500"></i>
+                    <span>Yanlış Yapılan Sorular</span>
+                </h3>
+                <div id="wrong-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                    <!-- Dinamik yanlış soru listesi -->
+                </div>
+            </div>
+
+            <!-- Tam Puan Mesajı -->
+            <div id="perfect-score-box" class="hidden mb-8 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 text-emerald-800 dark:text-emerald-200 font-semibold text-sm">
+                Harika! Hiç yanlışın yok, tüm soruları eksiksiz bildin.
+            </div>
+
+            <button onclick="restartQuiz()" class="w-full sm:w-auto py-3.5 px-8 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-sky-500/25 transition-all inline-flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                <span>Tekrar Çöz</span>
+            </button>
+        </section>
+
+        <!-- Alt İpucu -->
+        <footer class="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">
+            Hızlı kullanım: Cevabı yazıp <strong>Enter</strong> ile kontrol edebilir ve sonraki soruya geçebilirsin.
+        </footer>
+    </div>
+
+    <script>
+        // --- 25 Soruluk Oklüzyon & TME Quiz Verisi ---
+        const quizData = [
+            {
+                id: 1,
+                template: "TME'nin yeri {0} düzlemden yukarıdadır.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "oklüzal", accepted: ["oklüzal", "okluzal"] }
+                ]
+            },
+            {
+                id: 2,
+                template: "Glenoid fossa ve artiküler eminens {0} bir yapı gösterir.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "sigmoid", accepted: ["sigmoid"] }
+                ]
+            },
+            {
+                id: 3,
+                template: "TME hyalin kıkırdağa oranla kuvvetleri daha iyi tolere edebilen {0} oluşur.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "fibröz doku", accepted: ["fibröz doku", "fibröz dokudan", "fibroz doku", "fibroz dokudan"] }
+                ]
+            },
+            {
+                id: 4,
+                template: "Her iki TME fonksiyon bakımından {0} eklem gibi çalışır.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "tek eklem", accepted: ["tek eklem", "tek"] }
+                ]
+            },
+            {
+                id: 5,
+                template: "TME {0} bir eklemdir. Hem {1} hareket, hem de {2} hareket yapar.",
+                unordered: false,
+                blanks: [
+                    { label: "1. Boşluk", displayAnswer: "ginglymo-arthroidal", accepted: ["ginglymo-arthroidal", "ginglymoarthroidal", "ginglymo-arthrodial", "ginglymoarthrodial"] },
+                    { label: "2. Boşluk", displayAnswer: "ginglymoid(dönme)", accepted: ["ginglymoid(dönme)", "ginglymoid (dönme)", "ginglymoid", "dönme", "donme"] },
+                    { label: "3. Boşluk", displayAnswer: "arthroidal(kayma)", accepted: ["arthroidal(kayma)", "arthroidal (kayma)", "arthroidal", "arthrodial", "kayma"] }
+                ]
+            },
+            {
+                id: 6,
+                template: "Artiküler eminens kondil başının aşırı {0} hareketini önler.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "öne", accepted: ["öne", "one"] }
+                ]
+            },
+            {
+                id: 7,
+                template: "Artiküler eminens menteşe hareketini takiben kondil başının {0} hareketine rehberlik eder.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "translasyon", accepted: ["translasyon"] }
+                ]
+            },
+            {
+                id: 8,
+                template: "Dişlerin kaybına bağlı olarak kondilin {0} ve {1} azalır.",
+                unordered: false,
+                blanks: [
+                    { label: "1. Boşluk", displayAnswer: "trabekül yoğunluğu", accepted: ["trabekül yoğunluğu", "trabekul yogunlugu"] },
+                    { label: "2. Boşluk", displayAnswer: "kalınlığı", accepted: ["kalınlığı", "kalinligi"] }
+                ]
+            },
+            {
+                id: 9,
+                template: "Eklem kapsülü {0} korur.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "sinoviyal sıvı", accepted: ["sinoviyal sıvı", "sinoviyal sıvıyı", "sinoviyal sivi", "sinoviyal siviyi"] }
+                ]
+            },
+            {
+                id: 10,
+                template: "Eklem kapsülü {0} kuvvetlere karşı koyar.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "eklem yüzeylerini ayırmaya yönelik", accepted: ["eklem yüzeylerini ayırmaya yönelik", "eklem yuzeylerini ayirmaya yonelik"] }
+                ]
+            },
+            {
+                id: 11,
+                template: "Eklem kapsülü {0} sağlar.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "nörolojik", accepted: ["nörolojik", "nörolojik kontrol", "norolojik", "norolojik kontrol"] }
+                ]
+            },
+            {
+                id: 12,
+                template: "Sinoviyal sıvı {0} ve {1} fonksiyonları sağlar.",
+                unordered: true,
+                blanks: [
+                    { label: "1. Boşluk", displayAnswer: "beslenme", accepted: ["beslenme"] },
+                    { label: "2. Boşluk", displayAnswer: "kayganlaştırıcı", accepted: ["kayganlaştırıcı", "kayganlastirici"] }
+                ]
+            },
+            {
+                id: 13,
+                template: "Sinoviyal sıvı {0} atılımını sağlar.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "atık maddelerin", accepted: ["atık maddelerin", "atik maddelerin"] }
+                ]
+            },
+            {
+                id: 14,
+                template: "Fonksiyonel ligamentler: {0}, {1} ve {2}.",
+                unordered: true,
+                blanks: [
+                    { label: "1. Ligament", displayAnswer: "kollateral(diskal)", accepted: ["kollateral(diskal)", "kollateral (diskal)", "kollateral", "diskal"] },
+                    { label: "2. Ligament", displayAnswer: "temporomandibular", accepted: ["temporomandibular", "temporamandibular"] },
+                    { label: "3. Ligament", displayAnswer: "kapsüler", accepted: ["kapsüler", "kapsuler"] }
+                ]
+            },
+            {
+                id: 15,
+                template: "Yardımcı ligamentler: {0} ve {1} dir.",
+                unordered: true,
+                blanks: [
+                    { label: "1. Ligament", displayAnswer: "sphenomandibular", accepted: ["sphenomandibular", "sfenomandibular"] },
+                    { label: "2. Ligament", displayAnswer: "stylomandibular", accepted: ["stylomandibular", "stilomandibular"] }
+                ]
+            },
+            {
+                id: 16,
+                template: "Alt çeneyi kapatan kaslar: {0}, {1}, {2} ve {3}.",
+                unordered: true,
+                blanks: [
+                    { label: "1. Kas", displayAnswer: "temporal", accepted: ["temporal", "temporalis"] },
+                    { label: "2. Kas", displayAnswer: "masseter", accepted: ["masseter"] },
+                    { label: "3. Kas", displayAnswer: "medial pterygoid", accepted: ["medial pterygoid", "medial pterigoid"] },
+                    { label: "4. Kas", displayAnswer: "lateral pterygoid", accepted: ["lateral pterygoid", "lateral pterigoid"] }
+                ]
+            },
+            {
+                id: 17,
+                template: "Alt çenenin lateral hareketini sağlayan kaslar: {0}, {1} ve {2}.",
+                unordered: true,
+                blanks: [
+                    { label: "1. Kas", displayAnswer: "lateral pterygoid", accepted: ["lateral pterygoid", "lateral pterigoid"] },
+                    { label: "2. Kas", displayAnswer: "medial pterygoid", accepted: ["medial pterygoid", "medial pterigoid"] },
+                    { label: "3. Kas", displayAnswer: "temporal(karşı taraf)", accepted: ["temporal(karşı taraf)", "temporal (karşı taraf)", "temporal", "temporalis"] }
+                ]
+            },
+            {
+                id: 18,
+                template: "Çiğneme Sisteminin nöromüsküler kontrolü ile oluşan, alt-üst çenede bulunan karşıt dişler arasındaki herhangi bir temas veya temaslar durumuna {0} denir.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "oklüzyon", accepted: ["oklüzyon", "okluzyon"] }
+                ]
+            },
+            {
+                id: 19,
+                template: "Sentrik oklüzyon durumunda maksiller diş kavsi mandibuler üzerinden {0} ve {1}.",
+                unordered: true,
+                blanks: [
+                    { label: "1. Boşluk", displayAnswer: "taşar", accepted: ["taşar", "tasar"] },
+                    { label: "2. Boşluk", displayAnswer: "sarkar", accepted: ["sarkar"] }
+                ]
+            },
+            {
+                id: 20,
+                template: "Sentrik oklüzyon durumunda maksiller diş kavsi ile mandibuler diş kavsi arasındaki dikey mesafeye {0} denir.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "over-bite", accepted: ["over-bite", "overbite", "over bite"] }
+                ]
+            },
+            {
+                id: 21,
+                template: "Sentrik oklüzyon durumunda maksiller diş kavsi ile mandibuler diş kavsi arasındaki yatay mesafeye {0} denir.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "over-jet", accepted: ["over-jet", "overjet", "over jet"] }
+                ]
+            },
+            {
+                id: 22,
+                template: "Alt kanin dişinin tepesinden başlayıp, doğal küçük ve büyük azıların bukkal tüberküllerini takip ederek, ramusun ön kenarı boyunca devam eden anatomik eğri {0} eğrisidir.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "spee eğrisi", accepted: ["spee eğrisi", "spee egrisi", "spee"] }
+                ]
+            },
+            {
+                id: 23,
+                template: "Frontal düzlemde sağ ve sol ikinci büyük azılardan geçen transversal kompensasyon eğrisi {0} eğrisidir.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "wilson", accepted: ["wilson", "wilson eğrisi", "wilson egrisi"] }
+                ]
+            },
+            {
+                id: 24,
+                template: "{0} belirli bir vertikal boyutta her iki caput mandibulanın eklem boşluğu içinde basınçsız en geri en orta ve en üst pozisyondaki ilişkisidir.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "sentrik ilişki", accepted: ["sentrik ilişki", "sentrik iliski"] }
+                ]
+            },
+            {
+                id: 25,
+                template: "{0} her iki caput mandibula eklem çukurunda en geri pozisyonda iken, alt ve üst dişlerin maksimum temas durumudur.",
+                unordered: false,
+                blanks: [
+                    { label: "Cevabınız", displayAnswer: "sentrik oklüzyon", accepted: ["sentrik oklüzyon", "sentrik okluzyon"] }
+                ]
+            }
+        ];
+
+        // --- Durum Yönetimi (Her sorunun kendi cevabı ve kontrol durumu saklanır) ---
+        let currentIndex = 0;
+        let questionStates = quizData.map(q => ({
+            checked: false,
+            allCorrect: false,
+            values: q.blanks.map(() => ""),
+            matches: q.blanks.map(() => false),
+            expectedLabels: q.blanks.map(b => b.displayAnswer)
+        }));
+
+        // --- DOM Elemanları ---
+        const quizCard = document.getElementById("quiz-card");
+        const resultCard = document.getElementById("result-card");
+        const progressContainer = document.getElementById("progress-container");
+        const progressBar = document.getElementById("progress-bar");
+        const questionCounter = document.getElementById("question-counter");
+        const progressPercent = document.getElementById("progress-percent");
+        const cardBadge = document.getElementById("card-badge");
+        const orderHint = document.getElementById("order-hint");
+        const questionText = document.getElementById("question-text");
+        const inputsContainer = document.getElementById("inputs-container");
+        const feedbackBox = document.getElementById("feedback-box");
+        const feedbackIcon = document.getElementById("feedback-icon");
+        const feedbackTitle = document.getElementById("feedback-title");
+        const feedbackDetails = document.getElementById("feedback-details");
+        const prevBtn = document.getElementById("prev-btn");
+        const checkBtn = document.getElementById("check-btn");
+        const nextBtn = document.getElementById("next-btn");
+        const nextBtnText = document.getElementById("next-btn-text");
+        const correctCountEl = document.getElementById("correct-count");
+        const wrongCountEl = document.getElementById("wrong-count");
+
+        // --- Metin Normalizasyonu (Türkçe karakterler, büyük/küçük harf, boşluk temizleme) ---
+        function normalizeText(str) {
+            if (!str) return "";
+            return str
+                .toLocaleLowerCase('tr-TR')
+                .replace(/ğ/g, 'g')
+                .replace(/ü/g, 'u')
+                .replace(/ş/g, 's')
+                .replace(/ı/g, 'i')
+                .replace(/i̇/g, 'i')
+                .replace(/ö/g, 'o')
+                .replace(/ç/g, 'c')
+                .replace(/[.,;:'"!?()\-]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function isBlankMatch(userVal, acceptedList) {
+            const normUser = normalizeText(userVal);
+            if (!normUser) return false;
+            return acceptedList.some(acc => {
+                const normAcc = normalizeText(acc);
+                return normUser === normAcc;
+            });
+        }
+
+        // --- Canlı Skor Güncelleme ---
+        function updateScoreCounters() {
+            let correct = 0;
+            let wrong = 0;
+            questionStates.forEach(s => {
+                if (s.checked) {
+                    if (s.allCorrect) correct++;
+                    else wrong++;
+                }
+            });
+            correctCountEl.textContent = correct;
+            wrongCountEl.textContent = wrong;
+        }
+
+        // --- Soruyu Ekrana Çiz ---
+        function renderQuestion() {
+            const q = quizData[currentIndex];
+            const state = questionStates[currentIndex];
+            const total = quizData.length;
+
+            // Animasyon yenileme
+            quizCard.classList.remove("animate-card");
+            void quizCard.offsetWidth;
+            quizCard.classList.add("animate-card");
+
+            // İlerleme çubuğu
+            const percent = Math.round(((currentIndex + 1) / total) * 100);
+            questionCounter.textContent = `Soru ${currentIndex + 1} / ${total}`;
+            progressPercent.textContent = `%${percent}`;
+            progressBar.style.width = `${percent}%`;
+            cardBadge.textContent = `Soru ${currentIndex + 1}`;
+
+            // Sıra gözetmeyen sorular için küçük rozet
+            if (q.unordered) {
+                orderHint.classList.remove("hidden");
+            } else {
+                orderHint.classList.add("hidden");
+            }
+
+            // Soru metni (yer tutucuları belirgin boşluklarla değiştir)
+            let formattedText = q.template;
+            q.blanks.forEach((_, idx) => {
+                const pill = `<span class="inline-block px-2.5 py-0.5 mx-1 rounded-lg bg-sky-100 dark:bg-sky-500/20 border border-sky-300 dark:border-sky-400/40 text-sky-700 dark:text-sky-300 font-bold text-sm align-middle">(${idx + 1}) _____</span>`;
+                formattedText = formattedText.replace(`{${idx}}`, pill);
+            });
+            questionText.innerHTML = formattedText;
+
+            // Input kutucukları
+            inputsContainer.innerHTML = "";
+            q.blanks.forEach((blank, idx) => {
+                const wrapper = document.createElement("div");
+                wrapper.className = "flex flex-col gap-1.5";
+
+                const label = document.createElement("label");
+                label.setAttribute("for", `blank-input-${idx}`);
+                label.className = "text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider";
+                label.textContent = blank.label;
+
+                const input = document.createElement("input");
+                input.type = "text";
+                input.id = `blank-input-${idx}`;
+                input.autocomplete = "off";
+                input.spellcheck = false;
+                input.placeholder = "Cevabı buraya yazın...";
+                input.value = state.values[idx] || "";
+                input.className = "blank-input w-full px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500 text-base font-medium";
+
+                // Kullanıcı yazdıkça durumu kaydet
+                input.addEventListener("input", () => {
+                    questionStates[currentIndex].values[idx] = input.value;
+                });
+
+                // Enter tuşu ile hızlı kontrol / geçiş
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (!questionStates[currentIndex].checked) {
+                            checkAnswer();
+                        } else {
+                            nextQuestion();
+                        }
+                    }
+                });
+
+                // Eğer soru daha önce kontrol edildiyse renklendirmeyi ve kilidi koru
+                if (state.checked) {
+                    input.disabled = true;
+                    if (state.matches[idx]) {
+                        input.classList.remove("border-slate-300", "dark:border-slate-700", "bg-slate-50", "dark:bg-slate-900/80");
+                        input.classList.add("border-emerald-500", "bg-emerald-50", "dark:bg-emerald-500/15", "text-emerald-800", "dark:text-emerald-200");
+                    } else {
+                        input.classList.remove("border-slate-300", "dark:border-slate-700", "bg-slate-50", "dark:bg-slate-900/80");
+                        input.classList.add("border-rose-500", "bg-rose-50", "dark:bg-rose-500/15", "text-rose-800", "dark:text-rose-200");
+                    }
+                }
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(input);
+                inputsContainer.appendChild(wrapper);
+            });
+
+            // Buton görünürlükleri
+            prevBtn.disabled = (currentIndex === 0);
+            nextBtnText.textContent = (currentIndex === total - 1) ? "Sonuçları Gör" : "Sonraki Soru";
+
+            if (state.checked) {
+                renderFeedback(q, state);
+                checkBtn.classList.add("hidden");
+                nextBtn.classList.remove("hidden");
+            } else {
+                feedbackBox.classList.add("hidden");
+                checkBtn.classList.remove("hidden");
+                nextBtn.classList.add("hidden");
+                setTimeout(() => {
+                    const firstInput = document.getElementById("blank-input-0");
+                    if (firstInput) firstInput.focus();
+                }, 60);
+            }
+
+            lucide.createIcons();
+        }
+
+        // --- Geri Bildirim Kutusunu Oluştur ---
+        function renderFeedback(q, state) {
+            feedbackBox.classList.remove(
+                "hidden",
+                "bg-emerald-50", "dark:bg-emerald-500/10", "border-emerald-300", "dark:border-emerald-500/40",
+                "bg-rose-50", "dark:bg-rose-500/10", "border-rose-300", "dark:border-rose-500/40"
+            );
+
+            if (state.allCorrect) {
+                feedbackBox.classList.add("bg-emerald-50", "dark:bg-emerald-500/10", "border-emerald-300", "dark:border-emerald-500/40");
+                feedbackIcon.innerHTML = `<i data-lucide="check-circle" class="w-6 h-6 text-emerald-600 dark:text-emerald-400"></i>`;
+                feedbackTitle.className = "text-sm font-bold text-emerald-800 dark:text-emerald-300 mb-1";
+                feedbackTitle.textContent = "Harika, Doğru!";
+                feedbackDetails.innerHTML = q.blanks.map(b =>
+                    `<div class="text-emerald-700 dark:text-emerald-200">• <span class="font-semibold">${b.displayAnswer}</span></div>`
+                ).join("");
+            } else {
+                feedbackBox.classList.add("bg-rose-50", "dark:bg-rose-500/10", "border-rose-300", "dark:border-rose-500/40");
+                feedbackIcon.innerHTML = `<i data-lucide="x-circle" class="w-6 h-6 text-rose-600 dark:text-rose-400"></i>`;
+                feedbackTitle.className = "text-sm font-bold text-rose-800 dark:text-rose-300 mb-1";
+                feedbackTitle.textContent = "Eksik veya Hatalı — Doğru Cevaplar:";
+                feedbackDetails.innerHTML = q.blanks.map((b, idx) => {
+                    const userVal = state.values[idx].trim() || "(Boş bırakıldı)";
+                    const isMatch = state.matches[idx];
+                    const expectedLabel = state.expectedLabels[idx] || b.displayAnswer;
+
+                    if (isMatch) {
+                        return `<div class="text-emerald-700 dark:text-emerald-300">✓ ${b.label}: <span class="font-semibold">${userVal}</span></div>`;
+                    }
+                    return `<div class="text-rose-700 dark:text-rose-200">✕ ${b.label}: <span class="line-through opacity-75 mr-1">${userVal}</span> → <span class="font-bold text-slate-900 dark:text-white">${expectedLabel}</span></div>`;
+                }).join("");
+            }
+        }
+
+        // --- Cevapları Kontrol Et ---
+        function checkAnswer() {
+            const state = questionStates[currentIndex];
+            if (state.checked) return;
+
+            const q = quizData[currentIndex];
+            const values = q.blanks.map((_, idx) => {
+                const el = document.getElementById(`blank-input-${idx}`);
+                return el ? el.value.trim() : "";
+            });
+
+            state.values = values;
+            let matches = new Array(q.blanks.length).fill(false);
+            let expectedLabels = q.blanks.map(b => b.displayAnswer);
+
+            if (q.unordered) {
+                // Sıra gözetmeksizin eşleştirme
+                const usedBlankIndices = new Set();
+                values.forEach((val, vIdx) => {
+                    for (let bIdx = 0; bIdx < q.blanks.length; bIdx++) {
+                        if (!usedBlankIndices.has(bIdx) && isBlankMatch(val, q.blanks[bIdx].accepted)) {
+                            matches[vIdx] = true;
+                            usedBlankIndices.add(bIdx);
+                            expectedLabels[vIdx] = q.blanks[bIdx].displayAnswer;
+                            break;
+                        }
+                    }
+                });
+                // Eşleşmeyen kutucuklara kalan doğru cevapları dağıt
+                const remainingAnswers = q.blanks
+                    .filter((_, bIdx) => !usedBlankIndices.has(bIdx))
+                    .map(b => b.displayAnswer);
+                let remIdx = 0;
+                for (let i = 0; i < matches.length; i++) {
+                    if (!matches[i]) {
+                        expectedLabels[i] = remainingAnswers[remIdx++] || q.blanks[i].displayAnswer;
+                    }
+                }
+            } else {
+                // Sıralı eşleştirme
+                q.blanks.forEach((blank, idx) => {
+                    matches[idx] = isBlankMatch(values[idx], blank.accepted);
+                });
+            }
+
+            state.matches = matches;
+            state.expectedLabels = expectedLabels;
+            state.allCorrect = matches.every(Boolean);
+            state.checked = true;
+
+            updateScoreCounters();
+            renderQuestion();
+        }
+
+        // --- Önceki Soruya Dön ---
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        // --- Sonraki Soruya Geç ---
+        function nextQuestion() {
+            if (currentIndex < quizData.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // --- Sonuç Ekranını Göster ---
+        function showResults() {
+            quizCard.classList.add("hidden");
+            progressContainer.classList.add("hidden");
+            resultCard.classList.remove("hidden");
+
+            const total = quizData.length;
+            let correct = 0;
+            let wrong = 0;
+            const wrongItems = [];
+
+            quizData.forEach((q, idx) => {
+                const s = questionStates[idx];
+                if (s.allCorrect) {
+                    correct++;
+                } else {
+                    wrong++;
+                    wrongItems.push({ q, s });
+                }
+            });
+
+            const percent = Math.round((correct / total) * 100);
+            document.getElementById("final-score-percent").textContent = `%${percent}`;
+            document.getElementById("final-correct").textContent = correct;
+            document.getElementById("final-wrong").textContent = wrong;
+
+            const wrongWrapper = document.getElementById("wrong-list-wrapper");
+            const wrongList = document.getElementById("wrong-list");
+            const perfectBox = document.getElementById("perfect-score-box");
+
+            if (wrongItems.length === 0) {
+                wrongWrapper.classList.add("hidden");
+                perfectBox.classList.remove("hidden");
+            } else {
+                perfectBox.classList.add("hidden");
+                wrongWrapper.classList.remove("hidden");
+
+                wrongList.innerHTML = wrongItems.map(({ q, s }) => {
+                    let cleanQ = q.template;
+                    q.blanks.forEach((_, i) => {
+                        cleanQ = cleanQ.replace(`{${i}}`, "____");
+                    });
+                    const userJoined = s.values.map(v => v.trim() || "(boş)").join(" • ");
+                    const correctJoined = q.blanks.map(b => b.displayAnswer).join(" • ");
+
+                    return `
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700">
+                            <div class="text-xs font-bold text-sky-700 dark:text-sky-400 mb-1">Soru ${q.id}</div>
+                            <div class="text-sm font-medium text-slate-800 dark:text-slate-200 mb-2">${cleanQ}</div>
+                            <div class="text-xs text-rose-600 dark:text-rose-400">
+                                <span class="font-bold">Senin cevabın:</span> ${userJoined}
+                            </div>
+                            <div class="text-xs text-emerald-700 dark:text-emerald-400 mt-1">
+                                <span class="font-bold">Doğru cevap:</span> ${correctJoined}
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            lucide.createIcons();
+        }
+
+        // --- Tekrar Çöz ---
+        function restartQuiz() {
+            currentIndex = 0;
+            questionStates = quizData.map(q => ({
+                checked: false,
+                allCorrect: false,
+                values: q.blanks.map(() => ""),
+                matches: q.blanks.map(() => false),
+                expectedLabels: q.blanks.map(b => b.displayAnswer)
+            }));
+            updateScoreCounters();
+            resultCard.classList.add("hidden");
+            progressContainer.classList.remove("hidden");
+            quizCard.classList.remove("hidden");
+            renderQuestion();
+        }
+
+        // --- Global Enter Desteği ---
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !quizCard.classList.contains("hidden") && questionStates[currentIndex].checked) {
+                e.preventDefault();
+                nextQuestion();
+            }
+        });
+
+        window.onload = () => {
+            lucide.createIcons();
+            renderQuestion();
+        };
+    </script>
+</body>
+</html>
